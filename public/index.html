@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mike's Tasks</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='8' y='4' width='48' height='56' rx='8' fill='%230a84ff'/><rect x='14' y='16' width='36' height='4' rx='2' fill='white' opacity='0.9'/><rect x='14' y='26' width='28' height='4' rx='2' fill='white' opacity='0.7'/><rect x='14' y='36' width='32' height='4' rx='2' fill='white' opacity='0.5'/><rect x='14' y='46' width='20' height='4' rx='2' fill='white' opacity='0.3'/><path d='M44 30 l4 4 l8-10' stroke='%2330d158' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1 id="app-title" contenteditable="true" spellcheck="false">Mike's Tasks</h1>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="new-task-btn ripple" id="new-task-btn" title="New task (N)">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            New
+          </button>
+          <div class="view-toggle">
+            <button class="view-btn" data-view="list" title="List view">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="2" width="16" height="2.5" rx="1" fill="currentColor"/><rect x="1" y="7.5" width="16" height="2.5" rx="1" fill="currentColor"/><rect x="1" y="13" width="16" height="2.5" rx="1" fill="currentColor"/></svg>
+            </button>
+            <button class="view-btn active" data-view="kanban" title="Board view">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="1" width="4.5" height="16" rx="1.5" fill="currentColor"/><rect x="6.75" y="1" width="4.5" height="11" rx="1.5" fill="currentColor"/><rect x="12.5" y="1" width="4.5" height="14" rx="1.5" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <button class="archive-toggle" id="archive-toggle" title="View archive">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+          </button>
+          <button class="theme-toggle" id="theme-toggle" title="Toggle dark mode">
+            <svg id="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg id="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- New Task Modal -->
+    <div id="new-task-modal" class="modal" style="display:none;">
+      <div class="modal-content">
+        <h2>New Task</h2>
+        <form id="todo-form">
+          <label>Title</label>
+          <input type="text" id="title" placeholder="What needs to be done?" required autocomplete="off">
+          <label>Description</label>
+          <input type="text" id="description" placeholder="Description (optional)">
+          <label>Due Date</label>
+          <input type="hidden" id="due-date">
+          <button type="button" class="dt-trigger dt-trigger-full" id="due-date-trigger" title="Due date">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span class="dt-trigger-text">Set due date</span>
+          </button>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Priority</label>
+              <select id="priority">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <div style="flex:1"></div>
+            <button type="button" id="cancel-new-task" class="btn-secondary">Cancel</button>
+            <button type="submit" class="btn-primary">Add Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="paste-section" class="paste-section" style="display:none;">
+      <div class="paste-header">
+        <h3>Paste Tasks</h3>
+        <span class="paste-hint">One task per line. Optional: add <code>| priority</code> at the end (low, medium, high, urgent)</span>
+      </div>
+      <textarea id="paste-input" placeholder="Review PRD for search feature
+Sync with eng on timeline | high
+Update roadmap deck | urgent
+Send stakeholder update"></textarea>
+      <div class="paste-actions">
+        <button type="button" id="cancel-paste" class="btn-secondary">Cancel</button>
+        <button type="button" id="import-paste" class="btn-primary">Import Tasks</button>
+      </div>
+    </div>
+
+    <!-- List view controls -->
+    <div id="list-controls" class="filters-row" style="display:none;">
+      <div class="filters">
+        <button class="filter active" data-filter="all">All</button>
+        <button class="filter" data-filter="active">Active</button>
+        <button class="filter" data-filter="completed">Completed</button>
+      </div>
+      <button id="paste-btn" class="paste-toggle-btn">Paste List</button>
+    </div>
+
+    <!-- Kanban controls -->
+    <div id="kanban-controls" class="filters-row" style="display:none;">
+      <div class="kanban-stats" id="kanban-stats"></div>
+      <button id="paste-btn-kanban" class="paste-toggle-btn">Paste List</button>
+    </div>
+
+    <!-- List view -->
+    <div id="todo-list" class="todo-list"></div>
+
+    <!-- Kanban view -->
+    <div id="kanban-board" class="kanban-board" style="display:none;">
+      <div class="kanban-column" data-status="todo">
+        <div class="kanban-column-header">
+          <div class="kanban-column-title">
+            <span class="kanban-dot dot-todo"></span>
+            <h3>To Do</h3>
+          </div>
+          <span class="kanban-count" id="count-todo">0</span>
+        </div>
+        <div class="kanban-cards" data-status="todo"></div>
+      </div>
+      <div class="kanban-column" data-status="in_progress">
+        <div class="kanban-column-header">
+          <div class="kanban-column-title">
+            <span class="kanban-dot dot-progress"></span>
+            <h3>In Progress</h3>
+          </div>
+          <span class="kanban-count" id="count-in_progress">0</span>
+        </div>
+        <div class="kanban-cards" data-status="in_progress"></div>
+      </div>
+      <div class="kanban-column" data-status="done">
+        <div class="kanban-column-header">
+          <div class="kanban-column-title">
+            <span class="kanban-dot dot-done"></span>
+            <h3>Done</h3>
+          </div>
+          <span class="kanban-count" id="count-done">0</span>
+        </div>
+        <div class="kanban-cards" data-status="done"></div>
+      </div>
+    </div>
+
+    <div id="empty-state" class="empty-state" style="display:none;">
+      <span class="empty-icon">&#9745;</span>
+      <p>No tasks yet. Add one above!</p>
+    </div>
+  </div>
+
+  <div id="notification-banner" class="notification-banner" style="display:none;">
+    <span>Enable notifications to get reminders for upcoming tasks</span>
+    <button id="enable-notifications">Enable</button>
+    <button id="dismiss-banner" class="dismiss">&times;</button>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="edit-modal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <h2>Edit Task</h2>
+      <form id="edit-form">
+        <input type="hidden" id="edit-id">
+        <label>Title</label>
+        <input type="text" id="edit-title" required>
+        <label>Description</label>
+        <input type="text" id="edit-description">
+        <label>Due Date</label>
+        <input type="hidden" id="edit-due-date">
+        <button type="button" class="dt-trigger dt-trigger-full" id="edit-due-date-trigger">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="dt-trigger-text">Set due date</span>
+        </button>
+        <label>Tags</label>
+        <div id="edit-tags" class="tag-picker"></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="edit-priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="edit-status">
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="delete-from-modal" class="btn-danger">Delete</button>
+          <div style="flex:1"></div>
+          <button type="button" id="cancel-edit" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Archive Panel -->
+  <div id="archive-panel" class="archive-panel" style="display:none;">
+    <div class="archive-header">
+      <h2>Archive</h2>
+      <button id="close-archive" class="archive-close" title="Close">&times;</button>
+    </div>
+    <div id="archive-list" class="archive-list"></div>
+    <div id="archive-empty" class="archive-empty" style="display:none;">
+      <span class="empty-icon">📦</span>
+      <p>Archive is empty</p>
+    </div>
+  </div>
+
+  <!-- Custom Date/Time Picker -->
+  <div id="datetime-picker" class="dt-picker" style="display:none;">
+    <div class="dt-picker-content">
+      <div class="dt-picker-header">
+        <button type="button" class="dt-nav-btn" id="dt-prev-month">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="dt-month-label" id="dt-month-label"></span>
+        <button type="button" class="dt-nav-btn" id="dt-next-month">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="dt-calendar">
+        <div class="dt-weekdays">
+          <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+        </div>
+        <div class="dt-days" id="dt-days"></div>
+      </div>
+      <div class="dt-time">
+        <div class="dt-time-group">
+          <label>Hour</label>
+          <select id="dt-hour"></select>
+        </div>
+        <div class="dt-time-sep">:</div>
+        <div class="dt-time-group">
+          <label>Min</label>
+          <select id="dt-minute"></select>
+        </div>
+      </div>
+      <div class="dt-actions">
+        <button type="button" class="dt-clear-btn" id="dt-clear">Clear</button>
+        <button type="button" class="dt-today-btn" id="dt-today">Today</button>
+        <div style="flex:1"></div>
+        <button type="button" class="dt-done-btn" id="dt-done">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
