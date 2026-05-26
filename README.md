@@ -1,4 +1,4 @@
-# PM Tasks
+# TaskBlast
 
 A local-only to-do app with a clean Apple-inspired UI. Kanban board and list views, drag-and-drop, tags, dark mode, desktop notifications, bulk paste import, and undo support.
 
